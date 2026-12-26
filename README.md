@@ -1,19 +1,28 @@
-# Lars Garage — Porsche 944 Turbo Widebody
+# Lars Garage — Porsche 944 GT3 RS
 
-Interaktiv 3D-konfigurator: https://legionorange.github.io/944/
+Fotorealistisk showroom-konfigurator: https://legionorange.github.io/944/
 
-God jul Lars! 🎄
+God Jul Lars!
+
+## Användning
+
+- Välj lack: **Acid Green**, **90s Motorsport**, **Guards Red Clubsport** eller **Chalk & Carbon**.
+- Byt kameravinkel med **Front 3/4**, **Profil** och **Bak 3/4**, piltangenterna eller svep.
+- **Julkväll** tänder LED-strålkastarna i kvällsstudio.
+- **Fotoläge** döljer HUD. Klicka eller tryck `Esc` för att visa den igen.
+- **Spec** visar byggspecifikation för vald trim.
+
+Fungerar direkt från repo-roten på GitHub Pages och lokalt via relativa sökvägar.
 
 ## Filer
 
-- `index.html` — Three.js-konfigurator i "Lars Garage" (svenska) med spel-HUD, smart auto-kamera, äkta HDRI-reflektioner, fotogrammetri-texturer, fotoscannade CC0-verkstadsprops och organisk julgran.
-- `porsche-944-v3.glb` — 1:1 (meter), Y uppåt, front mot +X, står på hjulen (Y=0). Nedsänkta GTS-strålkastare, takscoop, dubbla sidoavgasrör i sidokjolarna, dubbla front-canards, tunna nedsänkta huv- och skärmgälar, ljusgrå Clubsport-störtbur längs B-stolparna, GT swan-neck-vinge, ducktail, splitter, diffusor, widebody-skärmbreddare och utbytbara fälgar (`Track 10`, `Fuchs`, `BBS E88`, `Turbo Twist`, `Work Meister`).
-- `assets/pbr/` — Äkta fotogrammetri-texturer och HDRI från Poly Haven (CC0): `garage_floor`, `concrete_block_wall_03` och `parking_garage` (1K HDRI).
-- `assets/props/` — 15 fotoscannade verkstadsprops från Poly Haven (CC0) som laddas asynkront efter bilen.
-- `assets/textures/` — Sliten `LARS GARAGE`-banderoll.
-- `mods/` — Utbytbara 3D-fälgar i GLB-format.
+- `index.html` — statisk konfigurator, svenska, utan byggsteg.
+- `assets/studio/` — 16 studiobilder (1920×1080 WebP) för fyra trimmar och fyra vyer.
 
-## Licens & Attribution
+## Köra lokalt
 
-- Base car model: "1991 Porsche 944 Turbo" by DisneyCars on Sketchfab (https://sketchfab.com/3d-models/1991-porsche-944-turbo-570249cd14c342ea947b05fee05245d9), licensed under CC BY 4.0, modified with widebody, GTS headlights, roof scoop, side-exit exhaust, roll cage, aero, and configurator parts.
-- Garage PBR textures, HDRI (`garage_floor`, `concrete_block_wall_03`, `parking_garage`), and 15 photoscanned workshop props: Poly Haven (https://polyhaven.com), CC0 1.0 Public Domain.
+```bash
+python3 -m http.server 8080
+```
+
+Öppna sedan `http://localhost:8080/`.
