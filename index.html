@@ -8,7 +8,6 @@
 <meta name="description" content="Lars Garage — Porsche 944 GT3 RS. God Jul Lars.">
 <title>Lars Garage — 944 GT3 RS</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0C0F'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='22' fill='%234CC417'%3E944%3C/text%3E%3C/svg%3E">
-<link rel="preload" as="image" href="assets/studio/acid-green-front.webp" type="image/webp">
 <style>
   :root{
     --bg:#0B0C0F;
@@ -32,366 +31,189 @@
     overflow:hidden;overscroll-behavior:none;
   }
   button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-  img{display:block;max-width:100%}
+  #app{position:fixed;inset:0;width:100%;height:100dvh;background:var(--bg);overflow:hidden}
+  #stage{position:absolute;inset:0;background:#0B0C0F;touch-action:none;user-select:none}
+  #view{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #load{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    background:#0B0C0F;color:rgba(243,245,248,.8);letter-spacing:.16em;text-transform:uppercase;
+    font-size:12px;font-weight:700;z-index:4;transition:opacity .4s ease;
+  }
+  #load.gone{opacity:0;pointer-events:none}
 
-  #app{
-    position:fixed;inset:0;width:100%;height:100dvh;
-    background:var(--bg);overflow:hidden;
-  }
-
-  /* ---------- Stage ---------- */
-  #stage{
-    position:absolute;inset:0;
-    display:flex;align-items:center;justify-content:center;
-    background:radial-gradient(ellipse at 50% 42%, #171a21 0%, #0B0C0F 72%);
-    touch-action:none;user-select:none;
-  }
-  #frame{
-    position:relative;
-    width:min(100vw, calc(100dvh * 16 / 9));
-    height:min(100dvh, calc(100vw * 9 / 16));
-    overflow:hidden;
-    background:#111318;
-  }
-  #frame img{
-    position:absolute;inset:0;width:100%;height:100%;
-    object-fit:cover;object-position:center;
-    opacity:0;transform:scale(1);
-    transition:opacity 280ms ease, transform 280ms ease;
-    pointer-events:none;
-  }
-  #frame img.on{opacity:1;z-index:1}
-  #frame.cut img{transition:opacity 350ms ease, transform 350ms cubic-bezier(.22,.7,.25,1)}
-  #frame.cut img.on{transform:scale(1)}
-  #frame.cut img.leaving{opacity:0;transform:scale(1.015);z-index:2}
-  #frame.cut img.entering{opacity:1;transform:scale(1);z-index:3}
-
-  /* ---------- Desktop HUD ---------- */
   #hud{position:absolute;inset:0;pointer-events:none;z-index:8}
   #hud > *{pointer-events:auto;position:absolute;z-index:1}
   #hud::before{
-    content:"";
-    position:absolute;top:0;left:0;right:0;height:168px;
+    content:"";position:absolute;top:0;left:0;right:0;height:168px;
     background:linear-gradient(to bottom, rgba(8,9,12,.82) 0%, rgba(8,9,12,.48) 52%, rgba(8,9,12,0) 100%);
     pointer-events:none;z-index:0;
   }
-
   #brand{
     position:absolute;top:var(--safe-top);left:var(--safe-left);
-    max-width:min(52vw, 520px);
-    z-index:1;
-    padding:10px 12px 11px;
-    border-radius:16px;
-    background:rgba(11,12,15,.78);
-    border:1px solid rgba(255,255,255,.12);
+    max-width:min(52vw, 520px);z-index:1;padding:10px 12px 11px;border-radius:16px;
+    background:rgba(11,12,15,.78);border:1px solid rgba(255,255,255,.12);
     backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
     box-shadow:0 10px 28px rgba(0,0,0,.32);
-    text-shadow:none;
   }
-  #brand .kicker{
-    margin:0;font-size:11px;letter-spacing:.28em;font-weight:800;
-    text-transform:uppercase;color:rgba(243,245,248,.78);
-  }
-  #brand h1{
-    margin:0;font-size:15px;letter-spacing:.18em;font-weight:800;
-    text-transform:uppercase;line-height:1.2;
-  }
+  #brand h1{margin:0;font-size:15px;letter-spacing:.18em;font-weight:800;text-transform:uppercase;line-height:1.2}
   #brand h1 span{color:var(--accent)}
-  #brand .trim{
-    margin:5px 0 0;font-size:12px;letter-spacing:.14em;
-    text-transform:uppercase;color:rgba(243,245,248,.94);font-weight:700;
-  }
+  #brand .trim{margin:5px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,245,248,.94);font-weight:700}
   #julbadge{
-    display:inline-flex;align-items:center;gap:6px;
-    margin-top:8px;padding:4px 9px;border-radius:999px;
-    border:1px solid var(--line);
-    background:rgba(11,12,15,.72);
+    display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 9px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(11,12,15,.72);
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    font-size:10px;letter-spacing:.16em;text-transform:uppercase;
-    color:rgba(243,245,248,.96);font-weight:700;
+    font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,245,248,.96);font-weight:700;
   }
-  #julbadge i{
-    width:6px;height:6px;border-radius:50%;
-    background:var(--accent);box-shadow:0 0 8px var(--accent);
-  }
-
-  #top-pills{
-    position:absolute;top:var(--safe-top);right:var(--safe-right);
-    display:flex;gap:8px;
-  }
+  #julbadge i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  #top-pills{position:absolute;top:var(--safe-top);right:var(--safe-right);display:flex;gap:8px}
   .pill{
-    min-height:40px;padding:0 14px;border-radius:999px;
-    display:inline-flex;align-items:center;gap:8px;
-    background:rgba(18,20,25,.62);
-    border:1px solid var(--line);
+    min-height:40px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;
+    background:rgba(18,20,25,.62);border:1px solid var(--line);
     backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-    font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-    color:rgba(243,245,248,.88);
+    font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(243,245,248,.88);
     transition:border-color .18s, background .18s, color .18s, transform .12s;
   }
   .pill:hover{border-color:rgba(255,255,255,.28)}
   .pill:active{transform:scale(.97)}
-  .pill.on{
-    border-color:var(--accent);
-    background:var(--accent-dim);
-    color:#fff;
-    box-shadow:0 0 0 1px var(--accent), 0 8px 24px rgba(0,0,0,.28);
-  }
-  .pill .dot{
-    width:7px;height:7px;border-radius:50%;
-    background:rgba(255,255,255,.35);
-  }
+  .pill.on{border-color:var(--accent);background:var(--accent-dim);color:#fff;box-shadow:0 0 0 1px var(--accent), 0 8px 24px rgba(0,0,0,.28)}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}
   .pill.on .dot{background:var(--accent);box-shadow:0 0 8px var(--accent)}
 
   #dock{
-    position:absolute;left:50%;bottom:var(--safe-bottom);
-    transform:translateX(-50%);
-    width:min(1080px, calc(100vw - 28px));
-    min-height:72px;
-    display:grid;grid-template-columns:1fr auto 1fr;
-    align-items:center;gap:16px;
-    padding:10px 14px;
-    border-radius:22px;
-    background:rgba(18,20,25,.72);
-    border:1px solid rgba(255,255,255,.12);
-    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-    box-shadow:0 16px 40px rgba(0,0,0,.38);
+    position:absolute;left:50%;bottom:var(--safe-bottom);transform:translateX(-50%);
+    width:min(1080px, calc(100vw - 28px));min-height:72px;
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:10px 14px;
+    border-radius:22px;background:rgba(18,20,25,.72);border:1px solid rgba(255,255,255,.12);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 16px 40px rgba(0,0,0,.38);
   }
-  .dock-label{
-    display:block;font-size:9px;letter-spacing:.18em;text-transform:uppercase;
-    color:var(--muted);font-weight:700;margin:0 0 6px 2px;
-  }
+  .dock-label{display:block;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 6px 2px}
   #angles{display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04)}
-  .angle{
-    min-height:36px;padding:0 12px;border-radius:999px;
-    font-size:12px;font-weight:650;letter-spacing:.04em;
-    color:rgba(243,245,248,.78);
-    transition:background .16s, color .16s;
-  }
+  .angle{min-height:36px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:650;letter-spacing:.04em;color:rgba(243,245,248,.78);transition:background .16s, color .16s}
   .angle:hover{background:rgba(255,255,255,.07);color:#fff}
   .angle.on{background:var(--accent);color:var(--accent-ink);font-weight:800}
-
   #swatches{display:flex;align-items:center;justify-content:center;gap:12px}
   .swatch{
-    width:46px;height:46px;border-radius:9999px;padding:0;
-    flex:0 0 46px;aspect-ratio:1 / 1;
-    border:2px solid rgba(255,255,255,.22);
-    box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);
-    transition:transform .12s, box-shadow .16s, border-color .16s;
-    position:relative;
+    width:46px;height:46px;border-radius:9999px;padding:0;flex:0 0 46px;aspect-ratio:1 / 1;
+    border:2px solid rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);
+    transition:transform .12s, box-shadow .16s, border-color .16s;position:relative;
   }
   .swatch:hover{transform:translateY(-1px)}
   .swatch:active{transform:scale(.94)}
-  .swatch.on{
-    border-color:#fff;
-    box-shadow:0 0 0 3px var(--bg), 0 0 0 5px var(--accent);
-  }
-  .swatch.motorsport{
-    background:linear-gradient(135deg,#00B8A9 0 33.3%,#6C2BD9 33.3% 66.6%,#F5D000 66.6% 100%);
-  }
+  .swatch.on{border-color:#fff;box-shadow:0 0 0 3px var(--bg), 0 0 0 5px var(--accent)}
+  .swatch.motorsport{background:linear-gradient(135deg,#00B8A9 0 33.3%,#6C2BD9 33.3% 66.6%,#F5D000 66.6% 100%)}
   .swatch-name{display:none}
-
-  #dock-right{display:flex;justify-content:flex-end}
-  #spec-btn{
-    min-height:40px;padding:0 16px;border-radius:999px;
-    border:1px solid var(--line);
-    background:rgba(255,255,255,.04);
-    font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  #dock-right{display:flex;justify-content:flex-end;gap:8px}
+  #spec-btn,#parts-btn{
+    min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
   }
-  #spec-btn.on,#spec-btn:hover{border-color:var(--accent);background:var(--accent-dim)}
+  #spec-btn.on,#spec-btn:hover,#parts-btn.on,#parts-btn:hover{border-color:var(--accent);background:var(--accent-dim)}
 
-  /* Spec overlay sits in the ceiling band, above the car roof */
-  #spec{
+  #spec,#parts{
     position:absolute;top:calc(var(--safe-top) + 68px);left:50%;
     transform:translateX(-50%) translateY(-6px);
-    width:min(560px, calc(100vw - 32px));
-    padding:10px 12px 8px;
-    border-radius:18px;
-    background:rgba(18,20,25,.78);
-    border:1px solid rgba(255,255,255,.12);
+    width:min(560px, calc(100vw - 32px));padding:10px 12px 8px;border-radius:18px;
+    background:rgba(18,20,25,.78);border:1px solid rgba(255,255,255,.12);
     backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-    box-shadow:0 18px 44px rgba(0,0,0,.42);
-    opacity:0;pointer-events:none;
-    transition:opacity .2s ease, transform .2s ease;
-    font-variant-numeric:tabular-nums;
+    box-shadow:0 18px 44px rgba(0,0,0,.42);opacity:0;pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;font-variant-numeric:tabular-nums;
   }
+  #parts{
+    width:min(340px, calc(100vw - 32px));
+    left:var(--safe-left);right:auto;
+    top:calc(var(--safe-top) + 112px);bottom:auto;
+    transform:translateY(-6px);
+    padding:8px 10px 6px;
+  }
+  #parts .part-row{margin:0 0 5px}
+  #parts .part-opts button{min-height:28px}
+  #parts.open{transform:translateY(0)}
   #spec.open{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
-  #spec header{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;
-    margin-bottom:8px;
+  #parts.open{opacity:1;pointer-events:auto;transform:translateY(0)}
+  #spec header,#parts header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  #spec h2,#parts h2{margin:0;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800}
+  #spec h2 span,#parts h2 span{color:var(--accent)}
+  #spec-close,#parts-close{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.04)}
+  .spec-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .spec-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:5px 7px;min-width:0}
+  .spec-card span{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .spec-card b{display:block;margin-top:3px;font-size:11.5px;font-weight:750;line-height:1.25}
+  #spec .drive{margin:6px 0 0;font-size:11px;color:var(--muted);letter-spacing:.02em}
+  .part-row{margin:0 0 8px}
+  .part-row p{margin:0 0 6px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .part-opts{display:flex;flex-wrap:wrap;gap:6px}
+  .part-opts button{
+    min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04);font-size:11px;font-weight:700;letter-spacing:.04em;
   }
-  #spec h2{
-    margin:0;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;
-  }
-  #spec h2 span{color:var(--accent)}
-  #spec-close{
-    width:32px;height:32px;border-radius:10px;border:1px solid var(--line);
-    color:var(--muted);background:rgba(255,255,255,.04);
-  }
-  .spec-grid{
-    display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
-  }
-  .spec-card{
-    background:rgba(255,255,255,.04);
-    border:1px solid rgba(255,255,255,.08);
-    border-radius:10px;padding:5px 7px;min-width:0;
-  }
-  .spec-card span{
-    display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;
-    color:var(--muted);font-weight:700;
-  }
-  .spec-card b{
-    display:block;margin-top:3px;font-size:11.5px;font-weight:750;line-height:1.25;
-    font-variant-numeric:tabular-nums;
-  }
-  #spec .drive{
-    margin:6px 0 0;font-size:11px;color:var(--muted);letter-spacing:.02em;
-    font-variant-numeric:tabular-nums;
-  }
+  .part-opts button.on{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
 
-  /* Photo mode */
   body.photo #hud, body.photo #mobile{opacity:0;pointer-events:none}
   body.photo #hud, body.photo #mobile, #hud, #mobile{transition:opacity .28s ease}
-  #photo-catch{
-    display:none;position:absolute;inset:0;z-index:20;cursor:pointer;
-  }
+  #photo-catch{display:none;position:absolute;inset:0;z-index:20;cursor:pointer}
   body.photo #photo-catch{display:block}
 
-  /* ---------- Mobile ---------- */
   #mobile{display:none}
   #m-brand{display:none}
-  #m-spec-sheet{display:none}
-  #dots{
-    display:none;position:absolute;left:0;right:0;
-    justify-content:center;gap:7px;z-index:6;pointer-events:none;
-  }
-  #dots i{
-    width:7px;height:7px;border-radius:50%;
-    background:rgba(255,255,255,.28);
-    transition:background .18s, transform .18s, box-shadow .18s;
-  }
-  #dots i.on{
-    background:var(--accent);transform:scale(1.15);
-    box-shadow:0 0 8px var(--accent);
-  }
+  #m-spec-sheet,#m-parts-sheet{display:none}
+  #dots{display:none}
 
   @media (max-width:899px){
     #hud{display:none}
     #mobile{
-      display:flex;flex-direction:column;
-      position:absolute;left:0;right:0;bottom:0;
-      height:42dvh;
-      background:#0B0C0F;
-      border-top:1px solid rgba(255,255,255,.08);
-      padding:12px 14px calc(12px + env(safe-area-inset-bottom));
-      z-index:9;
+      display:flex;flex-direction:column;position:absolute;left:0;right:0;bottom:0;height:42dvh;
+      background:#0B0C0F;border-top:1px solid rgba(255,255,255,.08);
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:9;
     }
-    #stage{
-      inset:0 0 42dvh 0;
-      flex-direction:column;
-      justify-content:flex-start;
-      align-items:center;
-      gap:8px;
-      padding:max(82px, calc(env(safe-area-inset-top) + 72px)) 0 8px;
-      background:#0B0C0F;
-    }
-    #frame{
-      width:100vw;
-      height:calc(100vw * 9 / 16);
-      max-height:calc(58dvh - 52px);
-    }
+    #stage{inset:0 0 42dvh 0}
     #m-brand{
-      display:block;
-      position:absolute;top:max(10px, env(safe-area-inset-top));
-      left:14px;right:14px;z-index:6;
-      pointer-events:none;
-      text-shadow:0 2px 14px rgba(0,0,0,.7);
+      display:block;position:absolute;top:max(10px, env(safe-area-inset-top));
+      left:14px;right:14px;z-index:6;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.7);
     }
-    #m-brand .kicker{
-      margin:0;font-size:10px;letter-spacing:.24em;font-weight:800;text-transform:uppercase;
-      color:rgba(243,245,248,.75);
-    }
-    #m-brand strong{
-      display:block;margin-top:2px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;
-    }
+    #m-brand .kicker{margin:0;font-size:10px;letter-spacing:.24em;font-weight:800;text-transform:uppercase;color:rgba(243,245,248,.75)}
+    #m-brand strong{display:block;margin-top:2px;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
     #m-brand strong span{color:var(--accent)}
-    #m-brand em{
-      display:inline-block;margin-top:6px;font-style:normal;
-      font-size:10px;letter-spacing:.14em;text-transform:uppercase;
-      color:rgba(243,245,248,.7);
-    }
-    #dots{
-      display:flex;
-      position:static;
-      left:auto;right:auto;bottom:auto;
-    }
-
-    .m-block{margin-bottom:10px}
-    .m-block:last-child{margin-bottom:0}
-    .m-label{
-      margin:0 0 8px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
-      color:var(--muted);font-weight:700;
-    }
+    #m-brand em{display:inline-block;margin-top:6px;font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,245,248,.7)}
+    .m-block{margin-bottom:8px}
+    .m-label{margin:0 0 6px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
     #m-swatches{display:flex;justify-content:space-between;align-items:center;gap:10px}
-    #m-swatches .swatch{
-      width:52px;height:52px;min-width:44px;min-height:44px;
-      flex:0 0 52px;border-radius:9999px;aspect-ratio:1 / 1;
-    }
+    #m-swatches .swatch{width:52px;height:52px;min-width:44px;min-height:44px;flex:0 0 52px;border-radius:9999px}
     #m-angles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    #m-angles .angle{
-      min-height:44px;border-radius:12px;
-      background:rgba(255,255,255,.05);
-      border:1px solid rgba(255,255,255,.08);
-      font-size:13px;
-    }
+    #m-angles .angle{min-height:44px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:13px}
     #m-angles .angle.on{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
-    #m-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    #m-actions .pill, #m-actions #m-spec{
-      min-height:44px;justify-content:center;width:100%;
+    #m-actions{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+    #m-actions .pill,#m-actions button{
+      min-height:44px;justify-content:center;width:100%;padding:0 4px;border-radius:999px;
+      border:1px solid var(--line);background:rgba(255,255,255,.04);
+      font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
     }
-    #m-spec{
-      min-height:44px;border-radius:999px;
-      border:1px solid var(--line);
-      background:rgba(255,255,255,.04);
-      font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
-    }
-    #m-spec.on{border-color:var(--accent);background:var(--accent-dim)}
-    #m-trim{
-      margin:0 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;
-      color:var(--muted);font-weight:700;
-    }
-    #mobile.spec-open .m-controls{display:none}
-    #m-spec-sheet{
-      display:none;
-      flex:1;
-      min-height:0;
-      overflow:auto;
-      font-variant-numeric:tabular-nums;
-    }
-    #m-spec-sheet.open{display:block}
+    #m-actions .pill.on,#m-parts.on,#m-spec.on{border-color:var(--accent);background:var(--accent-dim)}
+    #m-trim{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+    #mobile.spec-open .m-controls,#mobile.parts-open .m-controls{display:none}
+    #m-spec-sheet,#m-parts-sheet{display:none;flex:1;min-height:0;overflow:auto;font-variant-numeric:tabular-nums}
+    #m-spec-sheet.open,#m-parts-sheet.open{display:block}
     #m-spec-sheet .spec-grid{grid-template-columns:1fr 1fr}
-    #m-spec-sheet h2{
-      margin:0 0 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
-    }
-    #m-spec-sheet h2 span{color:var(--accent)}
-    #m-spec-drive{
-      margin:10px 0 0;font-size:12px;color:var(--muted);
-      font-variant-numeric:tabular-nums;line-height:1.4;
-    }
-    #m-spec-back{
-      min-height:44px;width:100%;margin-top:10px;border-radius:12px;
-      border:1px solid var(--line);background:rgba(255,255,255,.05);
-      font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    #m-spec-sheet h2,#m-parts-sheet h2{margin:0 0 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+    #m-spec-sheet h2 span,#m-parts-sheet h2 span{color:var(--accent)}
+    #m-spec-drive{margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.4}
+    #m-spec-back,#m-parts-back{
+      min-height:44px;width:100%;margin-top:10px;border-radius:12px;border:1px solid var(--line);
+      background:rgba(255,255,255,.05);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
     }
   }
-
   @media (prefers-reduced-motion:reduce){
-    #frame img, #spec, .pill, .swatch, body.photo #hud{transition:none!important}
+    #spec,#parts,.pill,.swatch,body.photo #hud,#load{transition:none!important}
   }
-
-  noscript .fallback{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0B0C0F}
-  noscript img{width:min(100vw, calc(100dvh * 16 / 9));height:auto}
+  noscript .fallback{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0B0C0F;padding:24px;text-align:center}
 </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./assets/vendor/three.module.js",
+    "three/addons/": "./assets/vendor/addons/"
+  }
+}
+</script>
 </head>
 <body>
 <div id="app">
@@ -401,11 +223,8 @@
       <strong>944 <span>GT3 RS</span></strong>
       <em>God Jul Lars</em>
     </div>
-    <div id="frame">
-      <img id="img-a" alt="Porsche 944 GT3 RS" width="1920" height="1080" decoding="async">
-      <img id="img-b" alt="" width="1920" height="1080" decoding="async" aria-hidden="true">
-    </div>
-    <div id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    <canvas id="view"></canvas>
+    <div id="load">Laddar studio</div>
   </div>
 
   <div id="hud">
@@ -414,12 +233,10 @@
       <p class="trim" id="trim-name">Acid Green</p>
       <div id="julbadge"><i></i> God Jul Lars</div>
     </div>
-
     <div id="top-pills">
       <button class="pill" id="night-btn" type="button" aria-pressed="false"><span class="dot"></span>Julkväll</button>
       <button class="pill" id="photo-btn" type="button" aria-pressed="false">Fotoläge</button>
     </div>
-
     <div id="spec" role="dialog" aria-modal="false" aria-labelledby="spec-title" hidden>
       <header>
         <h2 id="spec-title">Spec · <span id="spec-trim">Acid Green</span></h2>
@@ -428,7 +245,13 @@
       <div class="spec-grid" id="spec-grid"></div>
       <p class="drive" id="spec-drive"></p>
     </div>
-
+    <div id="parts" role="dialog" aria-modal="false" aria-labelledby="parts-title" hidden>
+      <header>
+        <h2 id="parts-title">Delar · <span>944</span></h2>
+        <button id="parts-close" type="button" aria-label="Stäng delar">✕</button>
+      </header>
+      <div id="parts-body"></div>
+    </div>
     <div id="dock">
       <div>
         <span class="dock-label">Kameravinkel</span>
@@ -440,6 +263,7 @@
       </div>
       <div id="swatches" role="listbox" aria-label="Lack"></div>
       <div id="dock-right">
+        <button id="parts-btn" type="button" aria-expanded="false" aria-controls="parts">Delar</button>
         <button id="spec-btn" type="button" aria-expanded="false" aria-controls="spec">Spec</button>
       </div>
     </div>
@@ -462,6 +286,8 @@
       </div>
       <div id="m-actions">
         <button class="pill" id="m-night" type="button" aria-pressed="false"><span class="dot"></span>Julkväll</button>
+        <button class="pill" id="m-photo" type="button">Foto</button>
+        <button id="m-parts" type="button" aria-expanded="false">Delar</button>
         <button id="m-spec" type="button" aria-expanded="false">Spec</button>
       </div>
     </div>
@@ -471,394 +297,15 @@
       <p class="drive" id="m-spec-drive"></p>
       <button id="m-spec-back" type="button">Stäng spec</button>
     </div>
+    <div id="m-parts-sheet" role="dialog" aria-labelledby="m-parts-title">
+      <h2 id="m-parts-title">Delar · <span>944</span></h2>
+      <div id="m-parts-body"></div>
+      <button id="m-parts-back" type="button">Stäng delar</button>
+    </div>
   </div>
-
   <div id="photo-catch" aria-hidden="true"></div>
 </div>
-
-<noscript>
-  <div class="fallback"><img src="assets/studio/acid-green-front.webp" alt="Porsche 944 GT3 RS Acid Green"></div>
-</noscript>
-
-<script>
-(() => {
-  const TRIMS = [
-    {
-      id: "acid-green",
-      name: "Acid Green",
-      accent: "#4CC417",
-      swatch: "#4CC417",
-      spec: {
-        lack: "Acid Green",
-        bromsok: "Acid Green",
-        falgar: "Svart mesh, grön kant",
-        bur: "Svart",
-        aero: "Kolfiber GT-vinge, splitter",
-      },
-    },
-    {
-      id: "90s-motorsport",
-      name: "90s Motorsport",
-      accent: "#00B8A9",
-      swatch: "motorsport",
-      spec: {
-        lack: "Teal / lila / gul",
-        bromsok: "Racinggul",
-        falgar: "Svart mesh, gul kant",
-        bur: "Racinggul",
-        aero: "Livery-vinge, gul splitter",
-      },
-    },
-    {
-      id: "guards-red",
-      name: "Guards Red Clubsport",
-      accent: "#C8102E",
-      swatch: "#C8102E",
-      spec: {
-        lack: "Guards Red",
-        bromsok: "Gul Clubsport",
-        falgar: "Svart Clubsport",
-        bur: "Svart",
-        aero: "Kolfiberhuv, GT-vinge",
-      },
-    },
-    {
-      id: "chalk-carbon",
-      name: "Chalk & Carbon",
-      accent: "#D6D4CE",
-      swatch: "#D6D4CE",
-      spec: {
-        lack: "Chalk",
-        bromsok: "Mörk antracit",
-        falgar: "Brons, 10 ekrar",
-        bur: "Svart",
-        aero: "Kolfiberhuv och vinge",
-      },
-    },
-  ];
-
-  const ANGLES = ["front", "side", "rear"];
-  const ANGLE_LABEL = { front: "Front 3/4", side: "Profil", rear: "Bak 3/4" };
-  const DRIVE = "3,0 l turbo · 450 hk · 6-växlad transaxel · 0–100 km/h 3,6 s · 1 240 kg";
-
-  const state = {
-    trim: 0,
-    angle: "front",
-    night: false,
-    photo: false,
-    spec: false,
-    busy: false,
-    showing: "a",
-  };
-
-  const imgA = document.getElementById("img-a");
-  const imgB = document.getElementById("img-b");
-  const frame = document.getElementById("frame");
-  const stage = document.getElementById("stage");
-  const cache = new Map();
-
-  const $ = (id) => document.getElementById(id);
-
-  function trim() { return TRIMS[state.trim]; }
-
-  function fileFor(trimId, angle, night) {
-    const shot = night ? "night" : angle;
-    return `assets/studio/${trimId}-${shot}.webp`;
-  }
-
-  function currentSrc() {
-    return fileFor(trim().id, state.angle, state.night);
-  }
-
-  function hexToRgb(hex) {
-    const n = parseInt(hex.slice(1), 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  }
-
-  function inkFor(hex) {
-    const [r, g, b] = hexToRgb(hex);
-    const l = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    return l > 0.55 ? "#0B0C0F" : "#ffffff";
-  }
-
-  function applyAccent() {
-    const hex = trim().accent;
-    const [r, g, b] = hexToRgb(hex);
-    const root = document.documentElement;
-    root.style.setProperty("--accent", hex);
-    root.style.setProperty("--accent-ink", inkFor(hex));
-    root.style.setProperty("--accent-dim", `rgba(${r},${g},${b},.20)`);
-  }
-
-  function loadImage(src) {
-    if (cache.has(src)) return cache.get(src);
-    const p = new Promise((resolve, reject) => {
-      const im = new Image();
-      im.decoding = "async";
-      im.onload = () => resolve(src);
-      im.onerror = () => reject(new Error("Kunde inte ladda " + src));
-      im.src = src;
-    });
-    cache.set(src, p);
-    return p;
-  }
-
-  function visibleImg() { return state.showing === "a" ? imgA : imgB; }
-  function hiddenImg() { return state.showing === "a" ? imgB : imgA; }
-
-  function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
-
-  async function showSrc(src, kind) {
-    if (visibleImg().getAttribute("src") === src && visibleImg().classList.contains("on")) {
-      syncChrome();
-      return;
-    }
-    state.busy = true;
-    await loadImage(src);
-    const incoming = hiddenImg();
-    const outgoing = visibleImg();
-    incoming.src = src;
-    incoming.alt = `Porsche 944 GT3 RS ${trim().name}, ${state.night ? "Julkväll" : ANGLE_LABEL[state.angle]}`;
-    try { await incoming.decode(); } catch (_) {}
-
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ms = kind === "angle" ? 350 : 280;
-
-    if (reduce) {
-      incoming.classList.add("on");
-      outgoing.classList.remove("on", "leaving", "entering");
-      incoming.classList.remove("leaving", "entering");
-    } else if (kind === "angle") {
-      frame.classList.add("cut");
-      incoming.classList.add("entering");
-      incoming.style.opacity = "0";
-      incoming.style.transform = "scale(1.015)";
-      incoming.classList.add("on");
-      outgoing.classList.add("leaving");
-      outgoing.classList.remove("on");
-      requestAnimationFrame(() => {
-        incoming.style.opacity = "";
-        incoming.style.transform = "";
-      });
-      await wait(ms);
-      outgoing.classList.remove("leaving");
-      incoming.classList.remove("entering");
-      frame.classList.remove("cut");
-    } else {
-      incoming.classList.add("on");
-      outgoing.classList.remove("on");
-      await wait(ms);
-    }
-
-    state.showing = state.showing === "a" ? "b" : "a";
-    state.busy = false;
-    syncChrome();
-  }
-
-  function setAngle(angle, opts = {}) {
-    if (!ANGLES.includes(angle)) return;
-    if (state.night && angle !== "front") state.night = false;
-    if (state.angle === angle && !opts.force) {
-      syncChrome();
-      return;
-    }
-    const angleChanged = state.angle !== angle;
-    state.angle = angle;
-    if (state.night) state.angle = "front";
-    showSrc(currentSrc(), angleChanged || opts.forceAngle ? "angle" : "fade");
-  }
-
-  function setTrim(index) {
-    if (index === state.trim) return;
-    state.trim = index;
-    applyAccent();
-    showSrc(currentSrc(), "fade");
-  }
-
-  function setNight(on) {
-    if (on) {
-      const needFront = state.angle !== "front";
-      state.night = true;
-      state.angle = "front";
-      showSrc(currentSrc(), needFront ? "angle" : "fade");
-    } else {
-      if (!state.night) return;
-      state.night = false;
-      showSrc(currentSrc(), "fade");
-    }
-  }
-
-  function setPhoto(on) {
-    state.photo = on;
-    document.body.classList.toggle("photo", on);
-    $("photo-btn").classList.toggle("on", on);
-    $("photo-btn").setAttribute("aria-pressed", on ? "true" : "false");
-    if (on) setSpec(false);
-  }
-
-  function setSpec(on) {
-    state.spec = on;
-    const spec = $("spec");
-    spec.hidden = !on;
-    spec.classList.toggle("open", on);
-    $("spec-btn").classList.toggle("on", on);
-    $("spec-btn").setAttribute("aria-expanded", on ? "true" : "false");
-    $("m-spec").classList.toggle("on", on);
-    $("m-spec").setAttribute("aria-expanded", on ? "true" : "false");
-    $("m-spec-sheet").classList.toggle("open", on);
-    $("mobile").classList.toggle("spec-open", on);
-  }
-
-  function specCards(target) {
-    const s = trim().spec;
-    const rows = [
-      ["Lack", s.lack],
-      ["Bromsok", s.bromsok],
-      ["Fälgar", s.falgar],
-      ["Störtbur", s.bur],
-      ["Aero", s.aero],
-    ];
-    target.innerHTML = rows.map(([k, v]) => `<div class="spec-card"><span>${k}</span><b>${v}</b></div>`).join("");
-  }
-
-  function syncChrome() {
-    applyAccent();
-    $("trim-name").textContent = trim().name;
-    $("m-trim").textContent = trim().name;
-    $("spec-trim").textContent = trim().name;
-    $("m-spec-trim").textContent = trim().name;
-    specCards($("spec-grid"));
-    specCards($("m-spec-grid"));
-    $("spec-drive").textContent = DRIVE;
-    $("m-spec-drive").textContent = DRIVE;
-
-    document.querySelectorAll("[data-angle]").forEach((btn) => {
-      btn.classList.toggle("on", btn.dataset.angle === state.angle);
-    });
-    document.querySelectorAll(".swatch").forEach((btn) => {
-      btn.classList.toggle("on", Number(btn.dataset.index) === state.trim);
-      btn.setAttribute("aria-selected", Number(btn.dataset.index) === state.trim ? "true" : "false");
-    });
-    $("night-btn").classList.toggle("on", state.night);
-    $("m-night").classList.toggle("on", state.night);
-    $("night-btn").setAttribute("aria-pressed", state.night ? "true" : "false");
-    $("m-night").setAttribute("aria-pressed", state.night ? "true" : "false");
-
-    const dots = $("dots").querySelectorAll("i");
-    const idx = state.night ? 0 : ANGLES.indexOf(state.angle);
-    dots.forEach((d, i) => d.classList.toggle("on", i === idx));
-  }
-
-  function makeSwatch(t, i) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "swatch" + (t.swatch === "motorsport" ? " motorsport" : "");
-    btn.dataset.index = String(i);
-    btn.setAttribute("role", "option");
-    btn.setAttribute("aria-label", t.name);
-    btn.title = t.name;
-    if (t.swatch !== "motorsport") btn.style.background = t.swatch;
-    const name = document.createElement("span");
-    name.className = "swatch-name";
-    name.textContent = t.name;
-    btn.appendChild(name);
-    btn.addEventListener("click", () => setTrim(i));
-    return btn;
-  }
-
-  function buildSwatches() {
-    const desk = $("swatches");
-    const mob = $("m-swatches");
-    TRIMS.forEach((t, i) => {
-      desk.appendChild(makeSwatch(t, i));
-      mob.appendChild(makeSwatch(t, i));
-    });
-  }
-
-  function cycle(dir) {
-    if (state.night) {
-      setNight(false);
-      state.angle = dir > 0 ? "side" : "rear";
-      showSrc(currentSrc(), "angle");
-      return;
-    }
-    const i = ANGLES.indexOf(state.angle);
-    const next = ANGLES[(i + dir + ANGLES.length) % ANGLES.length];
-    setAngle(next);
-  }
-
-  function preloadRest() {
-    const jobs = [];
-    TRIMS.forEach((t) => {
-      ["front", "side", "rear", "night"].forEach((shot) => {
-        const src = `assets/studio/${t.id}-${shot}.webp`;
-        if (src !== currentSrc()) jobs.push(loadImage(src));
-      });
-    });
-    Promise.allSettled(jobs);
-  }
-
-  function bindSwipe(el) {
-    let x0 = 0, y0 = 0, tracking = false;
-    el.addEventListener("pointerdown", (e) => {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      tracking = true;
-      x0 = e.clientX; y0 = e.clientY;
-      el.setPointerCapture?.(e.pointerId);
-    });
-    el.addEventListener("pointerup", (e) => {
-      if (!tracking) return;
-      tracking = false;
-      const dx = e.clientX - x0;
-      const dy = e.clientY - y0;
-      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.15) cycle(dx < 0 ? 1 : -1);
-    });
-    el.addEventListener("pointercancel", () => { tracking = false; });
-  }
-
-  function bind() {
-    document.querySelectorAll("[data-angle]").forEach((btn) => {
-      btn.addEventListener("click", () => setAngle(btn.dataset.angle));
-    });
-    $("night-btn").addEventListener("click", () => setNight(!state.night));
-    $("m-night").addEventListener("click", () => setNight(!state.night));
-    $("photo-btn").addEventListener("click", () => setPhoto(true));
-    $("photo-catch").addEventListener("click", () => setPhoto(false));
-    $("spec-btn").addEventListener("click", () => setSpec(!state.spec));
-    $("m-spec").addEventListener("click", () => setSpec(!state.spec));
-    $("spec-close").addEventListener("click", () => setSpec(false));
-    $("m-spec-back").addEventListener("click", () => setSpec(false));
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        if (state.spec) setSpec(false);
-        else if (state.photo) setPhoto(false);
-        return;
-      }
-      if (state.photo) return;
-      if (e.key === "ArrowRight") { e.preventDefault(); cycle(1); }
-      if (e.key === "ArrowLeft") { e.preventDefault(); cycle(-1); }
-    });
-
-    bindSwipe(stage);
-  }
-
-  async function boot() {
-    buildSwatches();
-    bind();
-    applyAccent();
-    const src = currentSrc();
-    imgA.src = src;
-    imgA.alt = "Porsche 944 GT3 RS Acid Green, Front 3/4";
-    await loadImage(src);
-    try { await imgA.decode(); } catch (_) {}
-    imgA.classList.add("on");
-    syncChrome();
-    preloadRest();
-  }
-
-  boot();
-})();
-</script>
+<noscript><div class="fallback">Lars Garage · 944 GT3 RS kräver WebGL.</div></noscript>
+<script type="module" src="./assets/showroom.js"></script>
 </body>
 </html>
